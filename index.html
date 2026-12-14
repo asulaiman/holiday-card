@@ -12,7 +12,7 @@
 :root{color-scheme:dark;--ink:#fff;--soft:#e9e4df;--mut:#bbbbbb;--or:#f05d1c}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}
 body{background:#0d0d0d;color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
 button{font:inherit}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -55,7 +55,7 @@ button{font:inherit}
 #front>.bk{display:none}
 #curl{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;will-change:transform}
 #flip.busy .ear,#flip.busy .cue,#flip.busy .lbl{opacity:0;animation:none}
-#flip{position:absolute;right:0;bottom:0;z-index:5;width:150px;height:150px;padding:0;border:0;background:transparent;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+#flip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:absolute;right:0;bottom:0;z-index:5;width:150px;height:150px;padding:0;border:0;background:transparent;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
 #flip:active{cursor:grabbing}
 #flip:focus,#flip:focus-visible{outline:none}
 #flip .ear{position:absolute;right:0;bottom:0;width:62px;height:62px;transform-origin:100% 100%;animation:peek 3.4s ease-in-out infinite;filter:drop-shadow(-3px -3px 5px rgba(0,0,0,.5))}
@@ -1684,8 +1684,12 @@ function shake(){if(calm){scatter();return}g.autoT=1.1;g.auto=1.1}
 btn.addEventListener('click',shake);
 
 function rebuild(){layout();renderBg();renderScene();renderGlass();renderBase()}
-let rz=0;
-addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(rebuild,150)});
+let rz=0,bw=innerWidth,bh=innerHeight;
+const settle=()=>{clearTimeout(rz);rz=setTimeout(()=>{
+ if(window.__cardOpen||document.documentElement.classList.contains('gest')){settle();return}
+ if(innerWidth===bw&&innerHeight===bh)return;
+ bw=innerWidth;bh=innerHeight;rebuild()},600)};
+addEventListener('resize',settle);
 if(wideQ.addEventListener)wideQ.addEventListener('change',rebuild);
 
 rebuild();makeSnow();initPeople();requestAnimationFrame(frame);
@@ -1730,10 +1734,10 @@ function animTo(isOpen,dur){const from=P?P.slice():[VW,VH],to=isOpen?[-VW,VH]:[V
 function finish(isOpen){if(isOpen){P=[-VW,VH];cRender();face.style.visibility='hidden';window.__cardOpen=true;startRibbon()}else{P=null;cRender();window.__cardOpen=false;flip.classList.remove('busy')}}
 function go(v){open=v;flip.setAttribute('aria-expanded',v);inside.setAttribute('aria-hidden',!v);closeB.tabIndex=v?0:-1;un.tabIndex=v&&!window.__untied?0:-1;flip.tabIndex=v?-1:0;
  animTo(v,v?1150:950);setTimeout(()=>{(v?(window.__untied?closeB:un):flip).focus({preventScroll:true})},v?900:60)}
-flip.addEventListener('pointerdown',e=>{e.stopPropagation();if(anim)return;drag={x:e.clientX,y:e.clientY,moved:false};try{flip.setPointerCapture(e.pointerId)}catch(_){}});
+flip.addEventListener('pointerdown',e=>{e.stopPropagation();if(anim)return;document.documentElement.classList.add('gest');drag={x:e.clientX,y:e.clientY,moved:false};try{flip.setPointerCapture(e.pointerId)}catch(_){}});
 flip.addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.moved=true;flip.classList.add('busy')}if(drag.moved){window.__cardOpen=true;P=constrain([e.clientX,e.clientY]);if(!drag.q){drag.q=1;requestAnimationFrame(()=>{if(drag)drag.q=0;if(!anim)cRender()})}}});
-flip.addEventListener('pointerup',()=>{if(!drag)return;const mv=drag.moved;drag=null;if(!mv)go(true);else if(P&&P[0]<VW*.6)go(true);else{open=false;animTo(false,500)}});
-flip.addEventListener('pointercancel',()=>{if(drag){drag=null;animTo(false,400)}});
+flip.addEventListener('pointerup',()=>{document.documentElement.classList.remove('gest');if(!drag)return;const mv=drag.moved;drag=null;if(!mv)go(true);else if(P&&P[0]<VW*.6)go(true);else{open=false;animTo(false,500)}});
+flip.addEventListener('pointercancel',()=>{document.documentElement.classList.remove('gest');if(drag){drag=null;animTo(false,400)}});
 flip.addEventListener('click',e=>{if(e.detail===0)go(true)});
 closeB.addEventListener('click',()=>go(false));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&open)go(false)});
