@@ -117,7 +117,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:2;display:flex;justify-conten
 <p class="lede">Thank you for lighting up our 2026.</p>
 <div class="act"><button id="shake" type="button">Shake the globe</button><span class="hint">or grab it and shake</span></div>
 </section>
-<button id="flip" type="button" aria-label="Open the card" aria-expanded="false"><span class="lbl">Open the card</span><span class="cue" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M58 58C44 56 26 44 16 18" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M9 27L15 14L26 22" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ear" aria-hidden="true"></span></button>
+<button id="flip" type="button" aria-label="Open the card" aria-expanded="false"><span class="lbl">Open the card</span><span class="ear" aria-hidden="true"></span></button>
 </div><div class="face bk" aria-hidden="true"></div></div>
 <canvas id="curl" aria-hidden="true"></canvas>
 </div>
@@ -485,7 +485,7 @@ function renderScene(){
    s.fillStyle=`rgba(${col},${big?Math.min(1,a+.4):a})`;if(big){s.beginPath();s.arc(x,y,r,0,TAU);s.fill();spr('w',x,y,r*5,.16*fade);if(RT()<.45){s.strokeStyle=`rgba(${col},${.35*fade})`;s.lineWidth=.07;s.beginPath();s.moveTo(x-r*4,y);s.lineTo(x+r*4,y);s.moveTo(x,y-r*4);s.lineTo(x,y+r*4);s.stroke()}}else s.fillRect(x-r,y-r,r*2,r*2)}
   for(let i=0;i<46;i++){let x,y,k=0;do{x=RT()*120-60;y=-99+RT()*27;k++}while(k<50&&(x*x+y*y>94*94||(x>18&&y>-84)||(x<-50&&y>-80)||Math.hypot(x-MOON[0],y-MOON[1])<MOON[2]*3.2));STW.push({x,y,ph:RT()*TAU,sp:.6+RT()*2.2,r:.9+RT()*1.1})}}
 
- {const [mx,my,mr]=MOON,ang=-.55,ox=mx-Math.cos(ang)*mr*.27,oy=my-Math.sin(ang)*mr*.27,orr=mr*.98;
+ {const [mx,my,mr]=MOON,ang=.6,ox=mx-Math.cos(ang)*mr*.27,oy=my-Math.sin(ang)*mr*.27,orr=mr*.98;
   lighter(()=>{for(const [k,a] of [[3.6,.05],[1.9,.1]]){const g=s.createRadialGradient(mx+mr*.25,my+mr*.15,mr*.6,mx+mr*.25,my+mr*.15,mr*k);g.addColorStop(0,`rgba(214,224,255,${a})`);g.addColorStop(1,'rgba(214,224,255,0)');s.fillStyle=g;s.fillRect(mx-mr*k,my-mr*k,mr*k*2,mr*k*2)}});
   s.save();s.beginPath();s.arc(mx,my,mr,0,TAU);s.clip();
   s.fillStyle='rgba(8,12,30,.5)';s.fillRect(mx-mr,my-mr,mr*2,mr*2);
@@ -1734,11 +1734,8 @@ function animTo(isOpen,dur){const from=P?P.slice():[VW,VH],to=isOpen?[-VW,VH]:[V
 function finish(isOpen){if(isOpen){P=[-VW,VH];cRender();face.style.visibility='hidden';window.__cardOpen=true;startRibbon()}else{P=null;cRender();window.__cardOpen=false;flip.classList.remove('busy')}}
 function go(v){open=v;flip.setAttribute('aria-expanded',v);inside.setAttribute('aria-hidden',!v);closeB.tabIndex=v?0:-1;un.tabIndex=v&&!window.__untied?0:-1;flip.tabIndex=v?-1:0;
  animTo(v,v?1150:950);setTimeout(()=>{(v?(window.__untied?closeB:un):flip).focus({preventScroll:true})},v?900:60)}
-flip.addEventListener('pointerdown',e=>{e.stopPropagation();if(anim)return;document.documentElement.classList.add('gest');drag={x:e.clientX,y:e.clientY,moved:false};try{flip.setPointerCapture(e.pointerId)}catch(_){}});
-flip.addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.moved=true;flip.classList.add('busy')}if(drag.moved){window.__cardOpen=true;P=constrain([e.clientX,e.clientY]);if(!drag.q){drag.q=1;requestAnimationFrame(()=>{if(drag)drag.q=0;if(!anim)cRender()})}}});
-flip.addEventListener('pointerup',()=>{document.documentElement.classList.remove('gest');if(!drag)return;const mv=drag.moved;drag=null;if(!mv)go(true);else if(P&&P[0]<VW*.6)go(true);else{open=false;animTo(false,500)}});
-flip.addEventListener('pointercancel',()=>{document.documentElement.classList.remove('gest');if(drag){drag=null;animTo(false,400)}});
-flip.addEventListener('click',e=>{if(e.detail===0)go(true)});
+flip.addEventListener('pointerdown',e=>e.stopPropagation());
+flip.addEventListener('click',()=>{if(anim||open)return;go(true)});
 closeB.addEventListener('click',()=>go(false));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&open)go(false)});
 csize();
